@@ -1,0 +1,2 @@
+to run the python code : uvicorn main:app --reload --port 8000
+to start venv : venv\Scripts\activate
