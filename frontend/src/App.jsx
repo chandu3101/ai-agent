@@ -10,7 +10,7 @@ function App() {
   const[reply, setReply] = useState('');
 
   async function sendMessage(){
-    const res = await fetch('http://localhost:7000/chat', {
+    const res = await fetch('http://localhost:8000/chat', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
