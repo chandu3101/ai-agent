@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from llm_client import ask_llm
 from planner import plan
 from decision_engine import decide
+from executor.public_search_executor import search_public_info
 app = FastAPI()
 
 # Allow React to talk to Python
@@ -24,10 +25,28 @@ def chats(payload: dict):
 
     decision = decide(plan_result)
 
+    if decision["status"] == "allow":
+        return {
+            "reply": "Allowed — MCP execution will happen here later",
+            "plan": plan_result
+        }
+
+    if decision["status"] == "fallback":
+        public_answer = search_public_info(user_message)
+        return {
+            "reply": public_answer,
+            "source": "public_information"
+        }
+
     return {
-        "plan": plan_result,
-        "decision": decision
+        "reply": decision["message"],
+        "source": "access_control"
     }
+
+    # return {
+    #     "plan": plan_result,
+    #     "decision": decision
+    # }
     #reply = ask_llm(user_message)
    # return {"reply": plan_result} #this is the temprorary reply until planner is fully functional
 #this results in a json object you can check this in the network tab of the browser dev tools
