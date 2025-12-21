@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from llm_client import ask_llm
-
+from planner import plan
 app = FastAPI()
 
 # Allow React to talk to Python
@@ -19,5 +19,8 @@ def health():
 @app.post("/chat")
 def chats(payload: dict):
     user_message = payload["message"]
-    reply = ask_llm(user_message)
-    return {"reply": reply}
+    plan_result = plan(user_message)
+    #reply = ask_llm(user_message)
+    return {"reply": plan_result} #this is the temprorary reply until planner is fully functional
+#this results in a json object you can check this in the network tab of the browser dev tools
+#in the browser you cannot able to see the json object directly
