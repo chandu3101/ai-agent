@@ -8,36 +8,46 @@ def load_capabilities():
     return capabilities
 
 def decide(plan: dict) -> dict:
-    capabilities = load_capabilities()
+    access_mode = plan.get("access_mode")
     platform = plan.get("platform")
     action = plan.get("action")
 
-    #platform not known
-    if platform not in capabilities:
-        return {
-            "status": "error",
-            "message": f"Platform '{platform}' not recognized."
-        }
-    
-    platform_capabilities = capabilities[platform]
-
-    #platform not connected
-    if platform_capabilities:
+    #Crawler access is allowed for read actions
+    if access_mode == "crawler":
         if action == "write":
             return {
-                "status": "reject",
-                "message": f"Platform '{platform}' is not supported yet. Please contact admin to connect it."
+                "status": "rejected",
+                "message": f"Write actions are not allowed via crawler on {platform}."
             }
-        else:
-            return {
-                "status" : "fallback",
-                "message": f"Platform '{platform}' is not connected. I can try public infomation."
-            }
-        
-    #platform connected -> allowed
+        return{
+            "status": "allow",
+            "execution_type": "crawler",
+            "platform": platform,
+            "intent": plan.get("intent")
+        }
+    
+    #API access requires checking the capability registry
+    capabilities = load_capabilities()
 
-    return{
-        "status": "success",
+    # Check if platform is not in capabilities
+    if platform not in capabilities:
+        return {
+            "status": "rejected",
+            "message": f"Platform {platform} is not registered."
+        }
+    
+    platform_cap = capabilities[platform]
+
+    # Check if the platform is not connected
+    if not platform_cap["connected"]:
+        return {
+            "status": "rejected",
+            "message": f"Don't have access to platform: {platform}."
+        }
+
+    return {
+        "status": "allow",
+        "execution_type": "api",
         "platform": platform,
         "intent": plan.get("intent"),
         "action": action

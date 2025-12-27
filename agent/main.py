@@ -25,19 +25,26 @@ def chats(payload: dict):
 
     decision = decide(plan_result)
 
-    if decision["status"] == "allow":
+    #Routing Logic based on decision
+
+    #Reject (no access or forbidden)
+    if decision["status"] == "reject":
         return {
-            "reply": "Allowed — MCP execution will happen here later",
+            "reply": decision["message"],
+            "source": "access_control",
             "plan": plan_result
         }
-
-    if decision["status"] == "fallback":
+    
+    #Allow for crawler access
+    if decision["status"] == "allow" and decision["execution_type"] == "crawler":
         public_answer = search_public_info(user_message)
         return {
             "reply": public_answer,
-            "source": "public_information"
+            "source": f"crawler:{decision['platform']}",
+            "plan": plan_result
         }
-
+    
+    #Allow for API access but API integration not done yet
     return {
         "reply": decision["message"],
         "source": "access_control"
