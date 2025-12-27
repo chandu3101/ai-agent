@@ -4,6 +4,7 @@ from llm_client import ask_llm
 from planner import plan
 from decision_engine import decide
 from executor.public_search_executor import search_public_info
+from execution_registry import is_api_implemented, get_api_message
 app = FastAPI()
 
 # Allow React to talk to Python
@@ -45,10 +46,26 @@ def chats(payload: dict):
         }
     
     #Allow for API access but API integration not done yet
-    return {
-        "reply": decision["message"],
-        "source": "access_control"
+    if(decision["status"] == "allow" and decision["execution_type"] == "api"):  
+        platform = decision["platform"]
+        if not is_api_implemented(platform):
+            api_message = get_api_message(platform)
+            return {
+                "reply": api_message,
+                "source": "api_integration",
+                "plan": plan_result
+            }
+        return {
+            "reply": "MCP execution will happen here",
+            "source": f"mcp:{platform}",
+            "plan": plan_result
+        }
+    
+    return{
+        "reply": "Unable to process the request.",
+        "source": "system"
     }
+    
 
     # return {
     #     "plan": plan_result,

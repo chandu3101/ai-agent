@@ -1,2 +1,18 @@
 to run the python code : uvicorn main:app --reload --port 8000
 to start venv : venv\Scripts\activate
+
+
+current diagram flow
+
+User
+ ↓
+Planner
+ ↓
+Decision Engine
+ ↓
+│ status=allow  │ execution_type  │ action            │
+├───────────────┼─────────────────┼───────────────────┤
+│ api           │ → MCP server    │ read / write      │
+│ crawler       │ → Web crawler   │ read only         │
+│ reject        │ → polite refuse │ —                 │
+└───────────────┴─────────────────┴───────────────────┘
