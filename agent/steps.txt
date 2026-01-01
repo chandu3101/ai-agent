@@ -10,6 +10,7 @@ Planner
  ↓
 Decision Engine
  ↓
+┌───────────────┬─────────────────┬───────────────────┐
 │ status=allow  │ execution_type  │ action            │
 ├───────────────┼─────────────────┼───────────────────┤
 │ api           │ → MCP server    │ read / write      │

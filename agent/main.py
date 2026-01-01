@@ -29,7 +29,7 @@ def chats(payload: dict):
     #Routing Logic based on decision
 
     #Reject (no access or forbidden)
-    if decision["status"] == "reject":
+    if decision["status"] == "rejected":
         return {
             "reply": decision["message"],
             "source": "access_control",
@@ -61,11 +61,32 @@ def chats(payload: dict):
             "plan": plan_result
         }
     
+        # small talk realted to chit chat and all
+    if decision["status"] == "allow" and decision["execution_type"] == "converstion":   
+        reply = ask_llm(user_message)
+        return {
+            "reply": reply,
+            "source": "conversation",
+            "plan": plan_result
+        }
+    
+    if decision["status"] == "needs_clarification":
+        return {
+            "reply": decision["message"],
+            "clarification:" : {
+                "type": decision["clarification_type"],
+                "options": decision["options"]
+            },
+            "plan": plan_result
+        }
+    
     return{
         "reply": "Unable to process the request.",
         "source": "system"
     }
     
+
+
 
     # return {
     #     "plan": plan_result,

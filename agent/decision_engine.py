@@ -1,6 +1,8 @@
 import json
+from platform_suggester import suggest_platforms
 
 CAPABILITY_FILE = "capability_registry.json"
+
 
 def load_capabilities():
     with open(CAPABILITY_FILE, "r") as f:
@@ -11,6 +13,38 @@ def decide(plan: dict) -> dict:
     access_mode = plan.get("access_mode")
     platform = plan.get("platform")
     action = plan.get("action")
+    intent = plan.get("intent")
+
+
+#===============================================================================================
+    # no intent just small talk
+#===============================================================================================
+
+    if not intent:
+        return {
+            "status": "allow",
+            "execution_type": "converstion",
+            "conversation_type": "open_ended",
+            "intent": intent
+        }
+
+#===============================================================================================
+    # platform is not identified
+#===============================================================================================
+
+    if platform in ["unknown", None]:
+        return {
+            "status": "needs_clarification",
+            "message": "From which platform do you want to get this information.",
+            "clarification_type": "platform",
+            "options" : suggest_platforms(domain=plan.get("domain")),
+            "original_plan": plan
+        }
+
+
+#===============================================================================================
+    # web search or web crawler rules
+#===============================================================================================
 
     #Crawler access is allowed for read actions
     if access_mode == "crawler":
@@ -26,6 +60,9 @@ def decide(plan: dict) -> dict:
             "intent": plan.get("intent")
         }
     
+#===============================================================================================
+    # api rules
+#===============================================================================================
     #API access requires checking the capability registry
     capabilities = load_capabilities()
 

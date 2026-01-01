@@ -2,59 +2,88 @@ import json
 from llm_client import ask_llm
 
 PLANNER_PROMPT = """
-You are an AI planner.
+  You are an AI planner.
 
-Analyze the user request and output ONLY valid JSON.
+  Analyze the user request and output ONLY valid JSON.
 
-Return a JSON object with exactly these fields:
-- domain: high-level category (movies, code, email, shopping, etc.)
-- platform: the actual website or system where data exists (github, pvr, imdb, bookmyshow, flipkart, unknown)
-- intent: short snake_case description of user goal
-- action: one of [read, write]
-- access_mode: one of [api, crawler, none]
+  Return a JSON object with exactly these fields:
+  - domain: high-level category (movies, code, email, shopping, travel, conversation)
+  - platform: the actual website or system where data exists (github, pvr, imdb, bookmyshow, flipkart, unknown)
+  - intent: short snake_case description of the user's goal OR null if no concrete task is requested
+  - action: one of [read, write, none]
+  - access_mode: one of [api, crawler, none]
 
-Rules:
-- platform MUST reflect the real data source mentioned by the user
-- access_mode = api only if authenticated APIs are typically used (e.g. github)
-- access_mode = crawler if data is publicly visible on websites
-- access_mode = none if access is impossible
-- Output ONLY JSON
-- No explanation
-- No markdown
+  Rules:
+  - If the user message is a greeting, small talk, or a vague conversational opener
+    (e.g. "hi", "hello", "can you help me?", "tell me a joke"),
+    then:
+      - domain MUST be "conversation"
+      - intent MUST be null
+      - action MUST be "none"
+      - access_mode MUST be "none"
+      - platform MUST be "unknown"
 
-Examples:
+  - platform MUST reflect the real data source explicitly mentioned by the user
+  - access_mode = api only if authenticated APIs are typically used (e.g. github)
+  - access_mode = crawler if data is publicly visible on websites
+  - access_mode = none if no access is required or no task exists
+  - NEVER invent fake intents like "unknown_request"
+  - Output ONLY JSON
+  - No explanation
+  - No markdown
 
-User: "Show Avatar movie timing at PVR Cinemas Bokaro"
-Output:
-{
-  "domain": "movies",
-  "platform": "pvr",
-  "intent": "get_show_timings",
-  "action": "read",
-  "access_mode": "crawler"
-}
+  Examples:
 
-User: "Tell me IMDb rating of Inception"
-Output:
-{
-  "domain": "movies",
-  "platform": "imdb",
-  "intent": "get_movie_rating",
-  "action": "read",
-  "access_mode": "crawler"
-}
+  User: "Hi"
+  Output:
+  {
+    "domain": "conversation",
+    "platform": "unknown",
+    "intent": null,
+    "action": "none",
+    "access_mode": "none"
+  }
 
-User: "How many pull requests are assigned to me?"
-Output:
-{
-  "domain": "code",
-  "platform": "github",
-  "intent": "get_assigned_prs",
-  "action": "read",
-  "access_mode": "api"
-}
+  User: "Can you do me a favour?"
+  Output:
+  {
+    "domain": "conversation",
+    "platform": "unknown",
+    "intent": null,
+    "action": "none",
+    "access_mode": "none"
+  }
+
+  User: "Show Avatar movie timing at PVR Cinemas Bokaro"
+  Output:
+  {
+    "domain": "movies",
+    "platform": "pvr",
+    "intent": "get_show_timings",
+    "action": "read",
+    "access_mode": "crawler"
+  }
+
+  User: "Tell me IMDb rating of Inception"
+  Output:
+  {
+    "domain": "movies",
+    "platform": "imdb",
+    "intent": "get_movie_rating",
+    "action": "read",
+    "access_mode": "crawler"
+  }
+
+  User: "How many pull requests are assigned to me?"
+  Output:
+  {
+    "domain": "code",
+    "platform": "github",
+    "intent": "get_assigned_prs",
+    "action": "read",
+    "access_mode": "api"
+  }
 """
-
 
 def plan(user_input: str) -> dict:
     prompt = f"{PLANNER_PROMPT}\n\nUser: \"{user_input}\"\nOutput:"
