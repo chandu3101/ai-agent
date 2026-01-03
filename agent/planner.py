@@ -32,6 +32,18 @@ PLANNER_PROMPT = """
   - No explanation
   - No markdown
 
+  - If the user is asking for information, data, status, count, timing, details, or any factual result,
+  this MUST be treated as a task:
+    - domain MUST NOT be "conversation"
+    - intent MUST be a concrete snake_case task
+    - platform MUST be "unknown" if not explicitly mentioned
+    - action MUST be "read"
+    - access_mode MUST be "none"
+
+  - domain MUST be "conversation" ONLY if:
+    - the message is a greeting, small talk, or social interaction
+    - AND no information or task is being requested
+
   Examples:
 
   User: "Hi"
