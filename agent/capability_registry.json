@@ -1,0 +1,24 @@
+{
+  "github": {
+    "connected": true,
+    "permissions": {
+      "read": ["prs", "issues", "repos"],
+      "write": []
+    }
+  },
+  "gmail": {
+    "connected": false,
+    "permissions": {
+      "read": [],
+      "write": []
+    }
+  },
+  "bookmyshow": {
+    "connected": false,
+    "permissions": {
+      "read": [],
+      "write": []
+    }
+  }
+}
+

@@ -1,0 +1,12 @@
+{
+    "api":{
+        "github":{
+            "implemented": false,
+            "message": "GitHub MCP server is not yet integrated."
+        },
+        "gmail":{
+            "implemented": false,
+            "message": "Gmail integration is not yet integrated."
+        }
+    }
+}
