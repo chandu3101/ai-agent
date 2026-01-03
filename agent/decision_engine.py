@@ -32,7 +32,7 @@ def decide(plan: dict) -> dict:
     # platform is not identified
 #===============================================================================================
 
-    if platform in ["unknown", None]:
+    if plan.get("intent") and platform in ["unknown", None]:
         return {
             "status": "needs_clarification",
             "message": "From which platform do you want to get this information.",
