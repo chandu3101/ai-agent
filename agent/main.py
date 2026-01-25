@@ -5,6 +5,8 @@ from planner import plan
 from decision_engine import decide
 from executor.public_search_executor import search_public_info
 from execution_registry import is_api_implemented, get_api_message
+from conversation_memory import get_state, set_state, clear_state
+from route_execution import route_execution
 app = FastAPI()
 
 # Allow React to talk to Python
@@ -22,6 +24,27 @@ def health():
 @app.post("/chat")
 def chats(payload: dict):
     user_message = payload["message"]
+    session_id = "default" #later I will place the real session id or with the userID
+    pending_state = get_state(session_id)
+
+    if pending_state and pending_state.get("type") == "platform":
+        original_plan = pending_state.get("original_plan")
+
+        #patching the plan with the user's answer
+        patched_plan = original_plan.copy()
+        patched_plan["platform"] = user_message.lower().strip()
+
+        clear_state(session_id)
+        
+        decision = decide(patched_plan)
+
+        return route_execution(user_message, patched_plan, decision)
+
+
+
+
+
+    
     plan_result = plan(user_message)
 
     decision = decide(plan_result)
@@ -71,6 +94,10 @@ def chats(payload: dict):
         }
     
     if decision["status"] == "needs_clarification":
+        set_state(session_id, {
+            "type" : decision.get("clarification_type"),
+            "original_plan": decision.get("original_plan")
+        })
         return {
             "reply": decision["message"],
             "clarification:" : {
