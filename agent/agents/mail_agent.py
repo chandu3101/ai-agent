@@ -48,10 +48,15 @@ def handle_mail_request(user_message: str, session_id: str, plan_result: dict = 
         "body": None
     })
     
+    # Optionally prefix the message with the expected field to give the LLM explicit context
+    user_message_to_llm = user_message
+    if state.get("type") == "missing_parameter" and state.get("asking_for"):
+        user_message_to_llm = f"{state.get('asking_for')}: {user_message}"
+
     # 2. Ask LLM to extract new info based on user message and current context
     prompt = MAIL_EXTRACTION_PROMPT.format(
         context=json.dumps(extracted_params),
-        message=user_message
+        message=user_message_to_llm
     )
     
     response = ask_llm(prompt)
@@ -75,6 +80,7 @@ def handle_mail_request(user_message: str, session_id: str, plan_result: dict = 
              update_state(session_id, "type", "missing_parameter")
         update_state(session_id, "agent", "mail")
         update_state(session_id, "mail_params", extracted_params)
+        update_state(session_id, "asking_for", "to")
         return {
             "reply": "Who would you like to send this email to?",
             "source": "mail_agent",
@@ -85,6 +91,7 @@ def handle_mail_request(user_message: str, session_id: str, plan_result: dict = 
         update_state(session_id, "type", "missing_parameter")
         update_state(session_id, "agent", "mail")
         update_state(session_id, "mail_params", extracted_params)
+        update_state(session_id, "asking_for", "subject")
         return {
             "reply": "What should be the subject of the email?",
             "source": "mail_agent",
@@ -95,6 +102,7 @@ def handle_mail_request(user_message: str, session_id: str, plan_result: dict = 
         update_state(session_id, "type", "missing_parameter")
         update_state(session_id, "agent", "mail")
         update_state(session_id, "mail_params", extracted_params)
+        update_state(session_id, "asking_for", "body")
         return {
             "reply": "Please provide the body of the email?",
             "source": "mail_agent",
