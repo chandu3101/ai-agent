@@ -7,10 +7,10 @@
     }
   },
   "gmail": {
-    "connected": false,
+    "connected": true,
     "permissions": {
       "read": [],
-      "write": []
+      "write": ["send_email"]
     }
   },
   "bookmyshow": {

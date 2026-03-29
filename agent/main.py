@@ -38,12 +38,17 @@ def chats(payload: dict):
         
         decision = decide(patched_plan)
 
-        return route_execution(user_message, patched_plan, decision)
+        return route_execution(user_message, session_id, patched_plan, decision)
 
-
-
-
-
+    # Handle missing parameter states by bypassing the planner and going straight to the agent
+    if pending_state and pending_state.get("type") == "missing_parameter":
+        agent_type = pending_state.get("agent")
+        if agent_type == "mail":
+            from agents.mail_agent import handle_mail_request
+            return handle_mail_request(user_message, session_id, plan_result=None)
+        elif agent_type == "github":
+            from agents.github_agent import handle_github_request
+            return handle_github_request(user_message, session_id, plan_result=None)
     
     plan_result = plan(user_message)
 
@@ -78,8 +83,16 @@ def chats(payload: dict):
                 "source": "api_integration",
                 "plan": plan_result
             }
+        
+        if platform == "gmail":
+            from agents.mail_agent import handle_mail_request
+            return handle_mail_request(user_message, session_id, plan_result)
+        elif platform == "github":
+            from agents.github_agent import handle_github_request
+            return handle_github_request(user_message, session_id, plan_result)
+            
         return {
-            "reply": "MCP execution will happen here",
+            "reply": f"Agent for {platform} is not yet built.",
             "source": f"mcp:{platform}",
             "plan": plan_result
         }

@@ -8,7 +8,7 @@ PLANNER_PROMPT = """
 
   Return a JSON object with exactly these fields:
   - domain: high-level category (movies, code, email, shopping, travel, conversation)
-  - platform: the actual website or system where data exists (github, pvr, imdb, bookmyshow, flipkart, unknown)
+  - platform: the actual website or system where data exists (github, gmail, pvr, imdb, bookmyshow, flipkart, unknown)
   - intent: short snake_case description of the user's goal OR null if no concrete task is requested
   - action: one of [read, write, none]
   - access_mode: one of [api, crawler, none]
@@ -93,6 +93,16 @@ PLANNER_PROMPT = """
     "platform": "github",
     "intent": "get_assigned_prs",
     "action": "read",
+    "access_mode": "api"
+  }
+
+  User: "Send an email to john@example.com about the project"
+  Output:
+  {
+    "domain": "email",
+    "platform": "gmail",
+    "intent": "send_email",
+    "action": "write",
     "access_mode": "api"
   }
 """

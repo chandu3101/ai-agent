@@ -3,7 +3,10 @@ from executor.public_search_executor import search_public_info
 from execution_registry import is_api_implemented, get_api_message
 
 
-def route_execution(user_message, plan_result, decision):
+from agents.mail_agent import handle_mail_request
+from agents.github_agent import handle_github_request
+
+def route_execution(user_message, session_id, plan_result, decision):
     #Reject
     if decision["status"] == "rejected":
         return {
@@ -40,11 +43,18 @@ def route_execution(user_message, plan_result, decision):
                 "source": "api_integration",
                 "plan": plan_result
             }
-        return {
-            "reply": "MCP execution will happen here",
-            "source": f"mcp:{platform}",
-            "plan": plan_result
-        }
+            
+        # Agent Switcher
+        if platform == "gmail":
+             return handle_mail_request(user_message, session_id, plan_result)
+        elif platform == "github":
+             return handle_github_request(user_message, session_id, plan_result)
+        else:
+            return {
+                "reply": f"Agent for {platform} is not yet built.",
+                "source": f"mcp:{platform}",
+                "plan": plan_result
+            }
     
     return {
         "reply": "Unable to route the request.",
