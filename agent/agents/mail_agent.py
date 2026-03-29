@@ -90,15 +90,25 @@ def handle_mail_request(user_message: str, session_id: str, plan_result: dict = 
             "source": "mail_agent",
             "plan": plan_result
         }
+    
+    if not extracted_params.get("body"):
+        update_state(session_id, "type", "missing_parameter")
+        update_state(session_id, "agent", "mail")
+        update_state(session_id, "mail_params", extracted_params)
+        return {
+            "reply": "Please provide the body of the email?",
+            "source": "mail_agent",
+            "plan": plan_result
+        }
         
     # Optional: use default if body missing
-    body = extracted_params.get("body") or "Sent from Personal Agentic System"
+    #body = extracted_params.get("body") or "Sent from Personal Agentic System"
         
     # 4. We have all parameters! Execute the MCP tool.
     mcp_result = send_email_mcp(
         to=extracted_params["to"],
         subject=extracted_params["subject"],
-        body=body
+        body=extracted_params["body"]
     )
     
     # Clear the temporary state
