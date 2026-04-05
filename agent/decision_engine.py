@@ -1,5 +1,5 @@
 import json
-from platform_suggester import suggest_platforms
+from .platform_suggester import suggest_platforms
 
 CAPABILITY_FILE = "capability_registry.json"
 

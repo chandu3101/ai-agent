@@ -1,5 +1,5 @@
 import json
-from llm_client import ask_llm
+from .llm_client import ask_llm
 
 PLANNER_PROMPT = """
   You are an AI planner.

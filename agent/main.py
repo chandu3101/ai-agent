@@ -1,12 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from llm_client import ask_llm
-from planner import plan
-from decision_engine import decide
-from executor.public_search_executor import search_public_info
-from execution_registry import is_api_implemented, get_api_message
-from conversation_memory import get_state, set_state, clear_state
-from route_execution import route_execution
+from .llm_client import ask_llm
+from .planner import plan
+from .decision_engine import decide
+from .executor.public_search_executor import search_public_info
+from .execution_registry import is_api_implemented, get_api_message
+from .conversation_memory import get_state, set_state, clear_state
+from .route_execution import route_execution
 app = FastAPI()
 
 # Allow React to talk to Python
@@ -44,10 +44,10 @@ def chats(payload: dict):
     if pending_state and pending_state.get("type") == "missing_parameter":
         agent_type = pending_state.get("agent")
         if agent_type == "mail":
-            from agents.mail_agent import handle_mail_request
+            from .agents.mail_agent import handle_mail_request
             return handle_mail_request(user_message, session_id, plan_result=None)
         elif agent_type == "github":
-            from agents.github_agent import handle_github_request
+            from .agents.github_agent import handle_github_request
             return handle_github_request(user_message, session_id, plan_result=None)
     
     plan_result = plan(user_message)
@@ -85,10 +85,10 @@ def chats(payload: dict):
             }
         
         if platform == "gmail":
-            from agents.mail_agent import handle_mail_request
+            from .agents.mail_agent import handle_mail_request
             return handle_mail_request(user_message, session_id, plan_result)
         elif platform == "github":
-            from agents.github_agent import handle_github_request
+            from .agents.github_agent import handle_github_request
             return handle_github_request(user_message, session_id, plan_result)
             
         return {

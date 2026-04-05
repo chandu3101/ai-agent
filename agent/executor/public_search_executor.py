@@ -1,4 +1,4 @@
-from llm_client import ask_llm
+from ..llm_client import ask_llm
 
 def search_public_info(query: str) -> str:
     prompt = f"""

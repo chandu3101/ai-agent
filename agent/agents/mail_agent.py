@@ -1,14 +1,6 @@
 import json
-import os
-import sys
-
-# Add the parent directory to sys.path to allow importing from the main agent module
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from llm_client import ask_llm
-from conversation_memory import get_state, set_state, clear_state, update_state
-# Import gmail mcp
-sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from ..llm_client import ask_llm
+from ..conversation_memory import get_state, set_state, clear_state, update_state
 from mcp_servers.gmail_server import send_email_mcp
 
 

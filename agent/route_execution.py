@@ -1,10 +1,10 @@
-from llm_client import ask_llm
-from executor.public_search_executor import search_public_info
-from execution_registry import is_api_implemented, get_api_message
+from .llm_client import ask_llm
+from .executor.public_search_executor import search_public_info
+from .execution_registry import is_api_implemented, get_api_message
 
 
-from agents.mail_agent import handle_mail_request
-from agents.github_agent import handle_github_request
+from .agents.mail_agent import handle_mail_request
+from .agents.github_agent import handle_github_request
 
 def route_execution(user_message, session_id, plan_result, decision):
     #Reject
