@@ -1,6 +1,7 @@
 import json
+import os
 
-EXECUTION_REGISTRY_FILE = "execution_registry.json"
+EXECUTION_REGISTRY_FILE = os.path.join(os.path.dirname(__file__), "execution_registry.json")
 
 def load_execution_registry():
     with open(EXECUTION_REGISTRY_FILE, "r") as f:

@@ -1,7 +1,8 @@
 import json
+import os
 from .platform_suggester import suggest_platforms
 
-CAPABILITY_FILE = "capability_registry.json"
+CAPABILITY_FILE = os.path.join(os.path.dirname(__file__), "capability_registry.json")
 
 
 def load_capabilities():
