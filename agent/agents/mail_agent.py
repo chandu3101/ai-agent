@@ -1,7 +1,9 @@
 import json
+import os
 from ..llm_client import ask_llm
 from ..conversation_memory import get_state, set_state, clear_state, update_state
-from mcp_servers.gmail_server import send_email_mcp
+# Import our custom MCP Client
+from ..mcp_client import call_mcp_tool
 
 
 MAIL_EXTRACTION_PROMPT = """
@@ -104,19 +106,22 @@ def handle_mail_request(user_message: str, session_id: str, plan_result: dict = 
     # Optional: use default if body missing
     #body = extracted_params.get("body") or "Sent from Personal Agentic System"
         
-    # 4. We have all parameters! Execute the MCP tool.
-    mcp_result = send_email_mcp(
-        to=extracted_params["to"],
-        subject=extracted_params["subject"],
-        body=extracted_params["body"]
-    )
+    # 4. We have all parameters! Execute the MCP Client over stdio.
+    server_path = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "mcp_servers", "gmail_server.py")
+    
+    tool_args = {
+        "to": extracted_params["to"],
+        "subject": extracted_params["subject"],
+        "body": extracted_params["body"]
+    }
+    
+    mcp_reply = call_mcp_tool(server_path, "send_email", tool_args)
     
     # Clear the temporary state
     clear_state(session_id)
     
     return {
-        "reply": mcp_result["message"],
+        "reply": mcp_reply,
         "source": "mcp:gmail",
-        "plan": plan_result,
-        "details": mcp_result
+        "plan": plan_result
     }
